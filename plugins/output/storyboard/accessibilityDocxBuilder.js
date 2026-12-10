@@ -11,6 +11,32 @@ const {
 const { renderImages } = require("./images");
 
 /**
+ * Remove characters that are invalid in XML 1.0.
+ * Preserves normal Unicode characters, accents,
+ * line breaks, tabs, and valid formatting.
+ */
+function sanitizeString(value) {
+  if (typeof value !== "string") {
+    return value;
+  }
+
+  return Array.from(value)
+    .filter(char => {
+      const cp = char.codePointAt(0);
+
+      return (
+        cp === 0x09 ||
+        cp === 0x0A ||
+        cp === 0x0D ||
+        (cp >= 0x20 && cp <= 0xD7FF) ||
+        (cp >= 0xE000 && cp <= 0xFFFD) ||
+        (cp >= 0x10000 && cp <= 0x10FFFF)
+      );
+    })
+    .join("");
+}
+
+/**
  * Convert Mongo objects / ObjectIds to plain JSON-safe values.
  */
 function normalizeForJson(obj) {
@@ -19,6 +45,11 @@ function normalizeForJson(obj) {
     JSON.stringify(
       obj,
       (key, value) => {
+
+        // Sanitize all string values
+        if (typeof value === "string") {
+          return sanitizeString(value);
+        }
 
         // Mongo ObjectId
         if (
@@ -161,7 +192,7 @@ module.exports = async function buildAccessibilityDocx(
 
       addHeading(
         children,
-        `PAGE - ${pageNode.page.title || ""}`,
+        `PAGE - ${sanitizeString(pageNode.page.title || "")}`,
         HeadingLevel.HEADING_1
       );
 
@@ -187,7 +218,7 @@ module.exports = async function buildAccessibilityDocx(
         addHeading(
           children,
           `ARTICLE - ${
-            articleNode.article.title || ""
+            sanitizeString(articleNode.article.title || "")
           }`,
           HeadingLevel.HEADING_2
         );
@@ -208,7 +239,7 @@ module.exports = async function buildAccessibilityDocx(
           addHeading(
             children,
             `BLOCK - ${
-              blockNode.block.title || ""
+              sanitizeString(blockNode.block.title || "")
             }`,
             HeadingLevel.HEADING_3
           );
