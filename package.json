@@ -101,7 +101,7 @@
   "devDependencies": {
     "mocha": "^11.7.6",
     "mochawesome": "^7.1.4",
-    "mongodb": "^7.5.0",
+    "mongodb": "^7.9.0",
     "nightwatch": "^3.16.0",
     "should": "^13.2.3",
     "supertest": "^7.2.2",
