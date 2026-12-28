@@ -89,7 +89,7 @@
     "node-polyglot": "^2.6.0",
     "nodemailer": "^10.0.10",
     "passport": "^0.7.0",
-    "semver": "^7.8.5",
+    "semver": "^7.8.6",
     "serve-favicon": "^2.5.1",
     "traverse": "^0.6.11",
     "underscore": "^1.13.8",
